@@ -2,17 +2,47 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
+import rateLimit from 'express-rate-limit';
+import productsRouter from './routes/products.js';
+import authRouter from './routes/auth.js';
 
 dotenv.config();
 
+if (!process.env.FRONTEND_URL) {
+  throw new Error('FRONTEND_URL is required in production');
+}
+
 const app = express();
+app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
-app.use(express.json());
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true
+}));
+app.use(express.json({ limit: '1mb' }));
+
+app.use('/api', rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false
+}));
+
+app.get('/', (req, res) => {
+  res.json({
+    service: 'Nexora Marketplace API',
+    status: 'live',
+    health: '/api/health',
+    products: '/api/products'
+  });
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'nexora-marketplace-api' });
 });
+
+app.use('/api/products', productsRouter);
+app.use('/api/auth', authRouter);
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, '0.0.0.0', () => {

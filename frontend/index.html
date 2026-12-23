@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -100,14 +101,11 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-500 selection:text-slate-950">
 
-  <!-- ====================================================== -->
-  <!-- TOP NAVIGATION BAR                                     -->
-  <!-- ====================================================== -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-50 glass-nav border-b border-slate-800/80">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-[72px] gap-4">
         
-        <!-- Brand Logo -->
         <div class="flex items-center gap-8">
           <a href="#" class="flex items-center gap-2.5 group shrink-0">
             <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-cyan-400 to-blue-700 flex items-center justify-center shadow-glow-blue">
@@ -121,7 +119,6 @@
             </div>
           </a>
 
-          <!-- Desktop Nav -->
           <nav class="hidden lg:flex items-center gap-1.5">
             <button onclick="scrollToSection('home')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-glow-blue transition">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
@@ -148,16 +145,13 @@
           </nav>
         </div>
 
-        <!-- Right Controls -->
         <div class="flex items-center gap-2.5">
-          <!-- Search -->
           <div class="relative hidden md:block w-44 xl:w-64">
             <input id="search-input" type="text" placeholder="Search products..." oninput="filterProducts(this.value)"
               class="w-full bg-[#08172e] border border-blue-900/70 focus:border-cyan-400 rounded-full py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition" />
             <svg class="w-4 h-4 text-cyan-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
           </div>
 
-          <!-- Currency Selector -->
           <select id="currency-selector" onchange="changeCurrency(this.value)"
             class="bg-[#08172e] border border-blue-900/70 hover:border-cyan-400 text-cyan-300 text-xs font-bold rounded-full px-2.5 py-2 focus:outline-none cursor-pointer transition">
             <option value="USD">$ USD</option>
@@ -167,13 +161,11 @@
             <option value="NGN">₦ NGN</option>
           </select>
 
-          <!-- Admin -->
           <button onclick="alert('Admin portal requires backend authentication (Phase 5).')" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-950/90 border border-indigo-500/40 text-indigo-300 hover:text-white hover:border-indigo-400 transition" title="Official Nexora Admin Control Centre">
             <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
             Admin
           </button>
 
-          <!-- Cart -->
           <button onclick="toggleCartDrawer(true)" class="relative p-2 rounded-full bg-[#08172e] border border-blue-900/70 hover:border-cyan-400 text-slate-200 hover:text-white transition" title="Shopping Cart">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12m-8 3a1 1 0 100-2 1 1 0 000 2zm6 0a1 1 0 100-2 1 1 0 000 2z"/>
@@ -181,8 +173,7 @@
             <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
           </button>
 
-          <!-- Google Sign In -->
-          <button onclick="openAuthModal()" class="flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs px-3 py-2 rounded-full shadow transition shrink-0">
+          <button id="google-signin-btn" onclick="openAuthModal()" class="flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs px-3 py-2 rounded-full shadow transition shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 01-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
@@ -196,15 +187,11 @@
     </div>
   </header>
 
-  <!-- ====================================================== -->
-  <!-- HERO SECTION                                           -->
-  <!-- ====================================================== -->
+  <!-- HERO SECTION -->
   <section id="home" class="relative overflow-hidden border-b border-blue-950/80">
     <div class="hero-glow absolute inset-0 pointer-events-none"></div>
     <div class="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <!-- Left Copy -->
         <div class="lg:col-span-6 space-y-5 z-10">
           <h1 class="text-4xl sm:text-5xl xl:text-[56px] font-extrabold tracking-tight leading-[1.08] text-white">
             Discover Digital Products.<br />
@@ -226,10 +213,8 @@
           </div>
         </div>
 
-        <!-- Right Visual: Laptop + Floating Digital Product Icons -->
         <div class="lg:col-span-6 relative h-[290px] sm:h-[340px] flex items-center justify-center">
           <div class="relative w-full max-w-[520px] h-full flex items-center justify-center">
-            <!-- Laptop Mockup -->
             <div class="relative z-10 w-[300px] sm:w-[360px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-cyan-500/40 shadow-glow-blue p-3">
               <div class="bg-[#071326] rounded-xl h-[190px] flex flex-col items-center justify-center border border-blue-900/60 relative overflow-hidden">
                 <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(0,212,255,0.22),transparent_70%)]"></div>
@@ -241,8 +226,6 @@
               </div>
               <div class="h-2 bg-slate-700 rounded-b-lg mt-1 mx-auto w-4/5"></div>
             </div>
-
-            <!-- Floating Badges -->
             <div class="animate-float absolute top-2 left-2 sm:left-6 bg-blue-950/90 border border-cyan-400/50 rounded-xl p-2.5 shadow-glow-blue flex items-center gap-1.5">
               <span class="text-cyan-300 font-mono text-xs font-bold">&lt;/&gt;</span>
             </div>
@@ -261,9 +244,7 @@
     </div>
   </section>
 
-  <!-- ====================================================== -->
-  <!-- POPULAR CATEGORIES                                     -->
-  <!-- ====================================================== -->
+  <!-- POPULAR CATEGORIES -->
   <section id="categories" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
       <div class="lg:w-52 shrink-0 border-l-4 border-blue-500 pl-4 py-1">
@@ -271,7 +252,6 @@
         <p class="text-xs text-slate-400 mt-0.5">Find exactly what you need</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 flex-1">
-        <!-- Cat 1 -->
         <button onclick="filterCategory('Website Templates')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-indigo-950/90 to-blue-900/80 border border-indigo-500/30 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-cyan-300">
@@ -285,7 +265,6 @@
           <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
         </button>
 
-        <!-- Cat 2 -->
         <button onclick="filterCategory('Business Resources')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-emerald-950/90 to-teal-900/80 border border-emerald-500/30 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
@@ -299,7 +278,6 @@
           <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
         </button>
 
-        <!-- Cat 3 -->
         <button onclick="filterCategory('Creative Assets')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-pink-950/90 to-rose-900/80 border border-pink-500/30 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300">
@@ -313,7 +291,6 @@
           <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
         </button>
 
-        <!-- Cat 4 -->
         <button onclick="filterCategory('Software & Tools')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-sky-950/90 to-cyan-900/80 border border-cyan-500/30 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
@@ -330,9 +307,7 @@
     </div>
   </section>
 
-  <!-- ====================================================== -->
-  <!-- FEATURED PRODUCTS                                      -->
-  <!-- ====================================================== -->
+  <!-- FEATURED PRODUCTS -->
   <section id="explore" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2.5">
@@ -345,15 +320,12 @@
       </button>
     </div>
 
-    <!-- Product Grid (populated by JS + fallback mock data) -->
     <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-      <!-- Injected by JS -->
+      <!-- Populated by JavaScript from live API -->
     </div>
   </section>
 
-  <!-- ====================================================== -->
-  <!-- WHY CHOOSE NEXORA + TRUST BAR                          -->
-  <!-- ====================================================== -->
+  <!-- WHY CHOOSE NEXORA -->
   <section id="why-nexora" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="rounded-2xl bg-[#08172e] border border-blue-900/60 p-5 sm:p-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
@@ -406,9 +378,7 @@
     </div>
   </section>
 
-  <!-- ====================================================== -->
-  <!-- NEWSLETTER BAR                                         -->
-  <!-- ====================================================== -->
+  <!-- NEWSLETTER BAR -->
   <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-8">
     <div class="rounded-2xl bg-gradient-to-r from-[#071326] via-[#0a1f42] to-[#072a54] border border-cyan-500/30 p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-5">
       <div class="flex items-center gap-3">
@@ -427,13 +397,10 @@
     </div>
   </section>
 
-  <!-- ====================================================== -->
-  <!-- FOOTER                                                 -->
-  <!-- ====================================================== -->
+  <!-- FOOTER -->
   <footer id="footer" class="bg-[#040a14] border-t border-slate-800/80 pt-10 pb-6 mt-auto">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 pb-8 border-b border-slate-800/70">
-        <!-- Brand -->
         <div class="col-span-2 lg:col-span-2 space-y-3">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
@@ -495,9 +462,7 @@
     </div>
   </footer>
 
-  <!-- ====================================================== -->
-  <!-- CART DRAWER                                            -->
-  <!-- ====================================================== -->
+  <!-- CART DRAWER -->
   <div id="cart-drawer" class="fixed inset-0 z-[60] hidden">
     <div class="modal-backdrop absolute inset-0" onclick="toggleCartDrawer(false)"></div>
     <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-[#071326] border-l border-blue-900/80 flex flex-col shadow-2xl">
@@ -508,9 +473,7 @@
         </div>
         <button onclick="toggleCartDrawer(false)" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300">✕</button>
       </div>
-      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
-        <!-- Injected by JS -->
-      </div>
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
       <div class="p-5 border-t border-blue-900/60 space-y-4 bg-[#050d1a]">
         <div class="flex items-center justify-between text-sm">
           <span class="text-slate-400">Subtotal</span>
@@ -523,9 +486,7 @@
     </aside>
   </div>
 
-  <!-- ====================================================== -->
-  <!-- GOOGLE SIGN-IN MODAL                                   -->
-  <!-- ====================================================== -->
+  <!-- GOOGLE SIGN-IN MODAL -->
   <div id="auth-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
     <div class="modal-backdrop absolute inset-0" onclick="closeAuthModal()"></div>
     <div class="relative bg-[#0b1b36] border border-blue-800/80 rounded-2xl max-w-md w-full p-6 shadow-2xl">
@@ -536,28 +497,15 @@
         </div>
         <h3 class="text-xl font-extrabold text-white">Sign in to Nexora Marketplace</h3>
         <p class="text-xs text-slate-400">Use your Google account to access purchases, downloads and checkout.</p>
-        <button onclick="simulateGoogleSignIn()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-800 font-bold py-3 px-4 rounded-xl shadow transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 01-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.27 14.29A7.16 7.16 0 014.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.96 11.96 0 000 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>
-          </svg>
-          Continue with Google
-        </button>
-        <p class="text-[11px] text-slate-500">Admin roles are assigned exclusively by the protected backend.</p>
+        <div id="google-btn-container" class="flex justify-center"></div>
       </div>
     </div>
   </div>
 
-  <!-- ====================================================== -->
-  <!-- FRONTEND JAVASCRIPT                                    -->
-  <!-- ====================================================== -->
   <script>
-    // Use your live Render API URL
     const API_BASE_URL = "https://nexora-marketplace-xis4.onrender.com";
+    const GOOGLE_CLIENT_ID = window.VITE_GOOGLE_CLIENT_ID || "";
 
-    // Exchange rates (illustrative; production should fetch from /api/currencies)
     const CURRENCIES = {
       USD: { symbol: "$", rate: 1 },
       EUR: { symbol: "€", rate: 0.92 },
@@ -566,31 +514,19 @@
       NGN: { symbol: "₦", rate: 1500 }
     };
 
-    // Fallback catalogue matching your design mockup
-    const DEFAULT_PRODUCTS = [
-      { id: "p1", title: "Premium Website Template", category: "Website Templates", price: 19.99, rating: 4.8, reviews: "1.2k", badge: "Templates", image: "💻" },
-      { id: "p2", title: "Business Dashboard Excel", category: "Business Resources", price: 9.99, rating: 4.7, reviews: "856", badge: "Business", image: "📊" },
-      { id: "p3", title: "Graphic Design Bundle", category: "Creative Assets", price: 14.99, rating: 4.9, reviews: "720", badge: "Design", image: "🎨" },
-      { id: "p4", title: "AI Tools Collection", category: "Software & Tools", price: 24.99, rating: 4.7, reviews: "420", badge: "AI Tools", image: "🤖" },
-      { id: "p5", title: "Online Course Bundle", category: "Business Resources", price: 29.99, rating: 4.8, reviews: "510", badge: "Education", image: "🎓" },
-      { id: "p6", title: "Business Templates Pack", category: "Business Resources", price: 16.99, rating: 4.8, reviews: "398", badge: "Business", image: "📈" }
-    ];
-
-    let allProducts = [...DEFAULT_PRODUCTS];
+    let allProducts = [];
     let activeCategory = "All";
     let searchQuery = "";
     let currentCurrency = localStorage.getItem("nexora_currency") || "USD";
     let cart = JSON.parse(localStorage.getItem("nexora_cart") || "[]");
     let currentUser = JSON.parse(localStorage.getItem("nexora_user") || "null");
 
-    // Format price according to selected currency
     function formatPrice(usdPrice) {
       const cfg = CURRENCIES[currentCurrency] || CURRENCIES.USD;
-      const converted = usdPrice * cfg.rate;
+      const converted = Number(usdPrice) * cfg.rate;
       return `${cfg.symbol}${converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
-    // Change currency
     function changeCurrency(code) {
       currentCurrency = code;
       localStorage.setItem("nexora_currency", code);
@@ -599,14 +535,19 @@
       renderCart();
     }
 
-    // Render product cards
+    function getCategoryName(p) {
+      if (p.categories && p.categories.name) return p.categories.name;
+      return p.category || "Digital";
+    }
+
     function renderProducts() {
       const grid = document.getElementById("featured-products-grid");
       let filtered = allProducts.filter(p => {
-        const matchCat = activeCategory === "All" || p.category === activeCategory;
+        const catName = getCategoryName(p);
+        const matchCat = activeCategory === "All" || catName === activeCategory;
         const matchSearch = !searchQuery ||
-          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.category.toLowerCase().includes(searchQuery.toLowerCase());
+          (p.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+          catName.toLowerCase().includes(searchQuery.toLowerCase());
         return matchCat && matchSearch;
       });
 
@@ -615,42 +556,49 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
-        <div class="product-card flex flex-col justify-between">
-          <div>
-            <div class="relative h-32 bg-gradient-to-br from-blue-100 via-slate-100 to-cyan-100 flex items-center justify-center">
-              <span class="text-4xl select-none">${p.image}</span>
-              <span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 shadow flex items-center justify-center text-slate-600 text-xs">♡</span>
-              <span class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">${p.badge || p.category}</span>
-            </div>
-            <div class="p-3.5">
-              <h3 class="font-extrabold text-sm text-slate-900 leading-snug line-clamp-2">${p.title}</h3>
-              <div class="flex items-center gap-1 mt-1.5 text-xs text-slate-600">
-                <span class="text-amber-500">★</span>
-                <span class="font-semibold text-slate-800">${p.rating}</span>
-                <span>(${p.reviews})</span>
+      grid.innerHTML = filtered.map(p => {
+        const catName = getCategoryName(p);
+        const rating = p.rating ? Number(p.rating).toFixed(1) : "4.8";
+        const reviews = p.review_count || "100";
+        const badge = p.badge || catName;
+        const cover = p.cover_image_url;
+        return `
+          <div class="product-card flex flex-col justify-between">
+            <div>
+              <div class="relative h-32 bg-gradient-to-br from-blue-100 via-slate-100 to-cyan-100 flex items-center justify-center overflow-hidden">
+                ${cover
+                  ? `<img src="${cover}" alt="${p.title}" class="w-full h-full object-cover" />`
+                  : `<span class="text-4xl select-none">📦</span>`}
+                <span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 shadow flex items-center justify-center text-slate-600 text-xs">♡</span>
+                <span class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">${badge}</span>
               </div>
-              <div class="mt-1 font-extrabold text-base text-slate-900">${formatPrice(p.price)}</div>
+              <div class="p-3.5">
+                <h3 class="font-extrabold text-sm text-slate-900 leading-snug line-clamp-2">${p.title}</h3>
+                <div class="flex items-center gap-1 mt-1.5 text-xs text-slate-600">
+                  <span class="text-amber-500">★</span>
+                  <span class="font-semibold text-slate-800">${rating}</span>
+                  <span>(${reviews})</span>
+                </div>
+                <div class="mt-1 font-extrabold text-base text-slate-900">${formatPrice(p.price_usd || 0)}</div>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5">
+              <button onclick="addToCart('${p.id}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg>
+                Add to Cart
+              </button>
             </div>
           </div>
-          <div class="px-3.5 pb-3.5">
-            <button onclick="addToCart('${p.id}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg>
-              Add to Cart
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    // Filter by category
     function filterCategory(cat) {
       activeCategory = cat;
       renderProducts();
       document.getElementById("explore").scrollIntoView({ behavior: "smooth" });
     }
 
-    // Search
     function filterProducts(val) {
       searchQuery = val;
       activeCategory = "All";
@@ -660,7 +608,6 @@
       }
     }
 
-    // Cart management
     function addToCart(productId) {
       const product = allProducts.find(p => p.id === productId);
       if (!product) return;
@@ -668,7 +615,13 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...product, qty: 1 });
+        cart.push({
+          id: product.id,
+          title: product.title,
+          price: Number(product.price_usd || 0),
+          category: getCategoryName(product),
+          cover: product.cover_image_url || ""
+        , qty: 1 });
       }
       saveAndRenderCart();
       toggleCartDrawer(true);
@@ -700,11 +653,13 @@
 
       let subtotalUsd = 0;
       container.innerHTML = cart.map(item => {
-        subtotalUsd += item.price * item.qty;
+        subtotalUsd += Number(item.price) * item.qty;
         return `
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0c1c36] border border-blue-900/60">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-lg bg-blue-500/15 flex items-center justify-center text-2xl">${item.image}</div>
+              <div class="w-11 h-11 rounded-lg bg-blue-500/15 flex items-center justify-center overflow-hidden text-2xl">
+                ${item.cover ? `<img src="${item.cover}" class="w-full h-full object-cover" />` : "📦"}
+              </div>
               <div>
                 <div class="text-white font-bold text-sm">${item.title}</div>
                 <div class="text-slate-400 text-xs">${formatPrice(item.price)} × ${item.qty}</div>
@@ -732,13 +687,13 @@
         openAuthModal();
         return;
       }
-      alert("Checkout flow ready! In Phase 3/4 this submits the verified cart to POST /api/checkout on Render.");
+      alert("Checkout ready. Cart saved for signed-in user: " + currentUser.email);
     }
 
-    // Auth Modal
     function openAuthModal() {
       document.getElementById("auth-modal").classList.remove("hidden");
       document.getElementById("auth-modal").classList.add("flex");
+      initGoogleButton();
     }
 
     function closeAuthModal() {
@@ -746,59 +701,76 @@
       document.getElementById("auth-modal").classList.remove("flex");
     }
 
-    function simulateGoogleSignIn() {
-      currentUser = {
-        name: "Nexora Customer",
-        email: "customer@example.com",
-        signedInAt: new Date().toISOString()
-      };
-      localStorage.setItem("nexora_user", JSON.stringify(currentUser));
-      closeAuthModal();
-      alert("Signed in as " + currentUser.email + " (Google OAuth ready for backend token verification).");
+    function initGoogleButton() {
+      const container = document.getElementById("google-btn-container");
+      if (GOOGLE_CLIENT_ID && window.google && window.google.accounts) {
+        container.innerHTML = "";
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential
+        });
+        google.accounts.id.renderButton(container, {
+          theme: "outline",
+          size: "large",
+          width: 280
+        });
+      } else {
+        container.innerHTML = `
+          <div class="text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-lg p-3">
+            Google Sign-In is not configured. Set <code>GOOGLE_CLIENT_ID</code> to enable sign-in.
+          </div>
+        `;
+      }
     }
 
-    // Newsletter
+    async function handleGoogleCredential(response) {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: response.credential })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Sign-in failed");
+        currentUser = data.user;
+        localStorage.setItem("nexora_user", JSON.stringify(currentUser));
+        closeAuthModal();
+      } catch (err) {
+        alert(err.message || "Google sign-in failed");
+      }
+    }
+
     function subscribeNewsletter(e) {
       e.preventDefault();
-      const email = document.getElementById("newsletter-email").value;
-      alert("Subscribed " + email + " — Brevo double opt-in will handle confirmation.");
-      document.getElementById("newsletter-email").value = "";
+      alert("Newsletter subscription request recorded. Connect Brevo double opt-in to complete.");
     }
 
-    // Smooth scroll
     function scrollToSection(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: "smooth" });
     }
 
-    // Optional: Fetch live products from Render API if populated
     async function loadLiveProducts() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/products`);
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          allProducts = data.map((p, idx) => ({
-            id: p.id || `live-${idx}`,
-            title: p.title || p.name || "Digital Product",
-            category: p.category || "Business Resources",
-            price: Number(p.price) || 9.99,
-            rating: p.rating || 4.8,
-            reviews: p.reviews || "100",
-            badge: p.badge || p.category || "Digital",
-            image: p.image || "📦"
-          }));
+          allProducts = data;
           renderProducts();
+        } else {
+          document.getElementById("featured-products-grid").innerHTML =
+            `<div class="col-span-full text-center py-10 text-slate-400 text-sm">No published products available yet.</div>`;
         }
       } catch (err) {
-        // Silent fallback to built-in default showcase products
+        console.error("Failed to load products from Render API:", err);
+        document.getElementById("featured-products-grid").innerHTML =
+          `<div class="col-span-full text-center py-10 text-rose-400 text-sm">Unable to load products from API. Please check Render logs.</div>`;
       }
     }
 
-    // Initialize on load
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("currency-selector").value = currentCurrency;
-      renderProducts();
       renderCart();
       loadLiveProducts();
     });

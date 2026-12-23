@@ -11,8 +11,8 @@ router.get('/', async (req, res) => {
       .from('products')
       .select(`
         id, slug, title, short_description, price_usd, product_type,
-        cover_image_url, rating, review_count, badge,
-        categories (name, slug)
+        cover_image_url, rating, review_count, badge, published_at,
+        categories!inner (name, slug)
       `)
       .eq('status', 'published');
 

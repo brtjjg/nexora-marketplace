@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Dashboard — Nexora Marketplace</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f6fd;color:#0b1b45;font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,#071a46,#03102e);color:#fff;padding:18px 12px;overflow-y:auto;z-index:30;transition:transform .25s}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;line-height:1.1;font-size:17px;padding:0 6px}
+.brand b{font-size:40px;color:#1d8bff;font-style:italic}
+.tag{font-size:11px;color:#b9c8ee;margin:6px 6px 18px}
+nav button,.out{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:10px;color:#dbe5ff}
+nav button.on{background:#0b57d0;color:#fff;font-weight:600}
+.out{color:#ff6b6b;border-top:1px solid #1d3266;border-radius:0;margin-top:10px}
+.promo{margin-top:18px;border:1px solid #1e48a8;border-radius:14px;padding:22px 10px;text-align:center;font-weight:700;background:radial-gradient(circle at 50% 0,#1b6dff66,transparent 70%)}
+main{margin-left:250px;padding:16px;max-width:1300px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#menu{display:none}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:#e8eefb;border:1px solid #cbd8f5;border-radius:10px;padding:10px 12px;min-width:0;max-width:640px}
+.search input{border:0;background:none;outline:0;width:100%}
+.icon{position:relative;padding:6px}
+.badge{position:absolute;top:0;right:0;background:#e5262c;color:#fff;border-radius:9px;font-size:10px;min-width:17px;padding:1px 4px;font-weight:700}
+.who{display:flex;align-items:center;gap:8px;margin-left:auto;text-align:left}
+.av{width:44px;height:44px;border-radius:50%;background:#0b57d0;color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.chip{display:inline-block;background:#dbe8ff;color:#0b57d0;border-radius:8px;padding:1px 10px;font-size:12px}
+.hero{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(100deg,#04122f,#0a2a6b);color:#fff;padding:30px}
+.hero h1{font-size:28px;margin-bottom:10px}
+.hero p{position:relative;z-index:1;margin-top:4px}
+.globe{position:absolute;right:-30px;top:10px;width:260px;height:260px;border-radius:50%;background:radial-gradient(#4fb4ff 1px,transparent 1.6px) 0 0/8px 8px,radial-gradient(circle at 40% 25%,#1d7dff,#062060 70%);box-shadow:0 0 40px #2a8cff;animation:drift 20s linear infinite}
+@keyframes drift{to{background-position:160px 0,0 0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.card{background:#fff;border:1px solid #dce5f7;border-radius:14px;padding:16px;margin-bottom:14px}
+.stat{display:flex;align-items:center;gap:14px;margin:0;text-align:left}
+.stat svg{width:40px;height:40px}
+.stat b{display:block;font-size:26px}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.head h2{font-size:17px}
+.link{color:#0b57d0;font-weight:700}
+.empty{text-align:center;color:#5a6b94;padding:26px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.prod{position:relative;border:1px solid #dce5f7;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.pic{height:100px;border-radius:9px;background:linear-gradient(135deg,#0b57d0,#06205c);display:grid;place-items:center;color:#fff;overflow:hidden;font-size:28px}
+.pic img{width:100%;height:100%;object-fit:cover}
+.prod h3{font-size:13px;flex:1;cursor:pointer}
+.heart{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#fff;color:#8a97b8;font-size:18px}
+.heart.on{color:#ff8a00}
+.btn{display:block;width:100%;background:#0b57d0;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700;text-align:center}
+.btn.alt{background:#e3ecff;color:#0b57d0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select,.field{border:1px solid #cbd8f5;border-radius:8px;padding:9px;background:#fff;width:100%}
+.filters select{width:auto;flex:1}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #e4ebfa;padding:9px 6px;text-align:left}
+.help{background:#d8e6ff}
+.help p{margin:8px 0 14px}
+label{display:block;margin-bottom:12px;font-weight:600}
+label .field{margin-top:4px;font-weight:400}
+.overlay{position:fixed;inset:0;background:#02061799;z-index:40}
+.drawer{position:absolute;right:0;top:0;bottom:0;width:min(380px,100%);background:#fff;padding:16px;overflow-y:auto}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92%);max-height:90%;overflow-y:auto;background:#fff;border-radius:14px;padding:16px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e4ebfa}
+@media(max-width:860px){
+ aside{transform:translateX(-100%)} aside.open{transform:none;box-shadow:0 0 0 100vmax #0007}
+ main{margin:0;padding:12px} #menu{display:block}
+ .stats{grid-template-columns:1fr 1fr} .cols{grid-template-columns:1fr}
+ .who span{display:none} .hero{padding:22px} .hero h1{font-size:22px} .globe{opacity:.45}
+}
+@media(prefers-reduced-motion:reduce){.globe{animation:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><b>N</b><div>NEXORA<br>MARKETPLACE</div></div>
+  <div class="tag">Digital Products. Global Access.</div>
+  <nav id="nav"></nav>
+  <button class="out" data-act="signout">Sign Out</button>
+  <div class="promo">Explore. Learn.<br>Grow with Nexora.</div>
+</aside>
+
+<main>
+  <header>
+    <button id="menu" class="icon" data-act="menu" aria-label="Menu"></button>
+    <div class="search"><input id="q" type="search" placeholder="Search products..."></div>
+    <button class="icon" data-act="cart" aria-label="Cart">🛒<span class="badge" id="count">0</span></button>
+    <button class="who" data-go="profile"><div class="av" id="av"></div><span><strong id="uname"></strong><br><i class="chip">Customer</i></span></button>
+  </header>
+  <div id="view"></div>
+</main>
+
+<div class="overlay" id="cart" hidden><div class="drawer" id="cartBody"></div></div>
+<div class="overlay" id="modal" hidden><div class="modal" id="modalBody"></div></div>
+
+<script>
+const API = "https://nexora-marketplace-xis4.onrender.com";
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const user = read("nexora_user", null);
+if (!user || !user.email) location.replace("index.html");
+
+const RATES = { USD:["$",1], EUR:["€",.92], GBP:["£",.8], KES:["KSh ",130], NGN:["₦",1500] };
+let currency = localStorage.getItem("nexora_currency") || "USD";
+let cart = read("nexora_cart", []), wish = read("nexora_wishlist", []).map(String);
+let products = [], status = "loading", view = "dashboard", cat = "", sort = "";
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => { const [s, r] = RATES[currency] || RATES.USD; return s + (Number(n) * r).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}); };
+const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const ICONS = {
+  dashboard:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  browse:"M5 8h14l1 12H4zM9 8a3 3 0 016 0",
+  purchases:"M3 6h18v13H3zM3 8l9 6 9-6",
+  downloads:"M12 4v11m-5-4l5 5 5-5M5 20h14",
+  orders:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
+  wishlist:"M12 20S3 14.5 3 8.8C3 4 9 3 12 7c3-4 9-3 9 1.8C21 14.5 12 20 12 20z",
+  payments:"M3 6h18v12H3zM3 10h18",
+  support:"M4 14v-2a8 8 0 0116 0v2M4 13h3v6H4zM17 13h3v6h-3z",
+  profile:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"
+};
+const PAGES = { dashboard:"Dashboard", browse:"Browse Marketplace", purchases:"My Purchases", downloads:"My Downloads", orders:"Orders & Invoices", wishlist:"Wishlist", payments:"Payment History", support:"Help & Support", profile:"My Profile" };
+
+const empty = text => `<div class="empty">${text}</div>`;
+const section = (title, body, go) => `<div class="card"><div class="head"><h2>${title}</h2>${go ? `<button class="link" data-go="${go}">View All →</button>` : ""}</div>${body}</div>`;
+const table = (cols, note) => `<table><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></table>${empty(note)}`;
+
+function card(p) {
+  const id = esc(p.id), on = wish.includes(String(p.id));
+  return `<div class="prod"><div class="pic">${p.cover_image_url ? `<img src="${esc(p.cover_image_url)}" alt="">` : "📦"}</div>
+    <button class="heart ${on ? "on" : ""}" data-wish="${id}" aria-label="Wishlist">${on ? "♥" : "♡"}</button>
+    <h3 data-open="${id}">${esc(p.title)}</h3><strong>${money(p.price_usd)}</strong>
+    <button class="btn" data-add="${id}">Add to Cart</button></div>`;
+}
+function productGrid(list, none) {
+  if (status === "loading") return empty("Loading products… the server may take a minute to wake up.");
+  if (status === "error") return empty('Could not load products.<br><button class="link" data-act="retry">Try again</button>');
+  return list.length ? `<div class="grid">${list.map(card).join("")}</div>` : empty(none);
+}
+
+const VIEWS = {
+  dashboard() {
+    const first = esc((user.full_name || user.email).split(/[ @]/)[0]);
+    const stats = [["purchases",0,"Total Purchases","browse","#0b57d0"],["downloads",0,"Available Downloads","downloads","#0ea85a"],["wishlist",wish.length,"Wishlist Items","wishlist","#ff8a00"],["orders",0,"Order Records","orders","#7c4dff"]];
+    return `<div class="hero"><div class="globe"></div><h1>Welcome back, ${first}! 👋</h1><p>Your digital marketplace for skills, tools and resources.</p><p><em>Discover. Purchase. Download. Grow.</em></p></div>
+    <div class="stats">${stats.map(([i,n,t,go,c]) => `<button class="card stat" data-go="${i === "purchases" ? "purchases" : go}"><span style="color:${c}">${icon(ICONS[i])}</span><span><b>${n}</b>${t}</span></button>`).join("")}</div>
+    <div class="cols">${section("Your Recent Purchases", empty("No purchases yet. Products you buy will appear here."), "purchases")}
+    ${section("⭐ Recommended for You", productGrid(products.slice(0,3), "No products published yet."), "browse")}
+    ${section("Recent Transactions", table(["Date","Product","Amount","Status"], "No transactions yet."), "payments")}
+    <div class="card help"><h2>Need Help?</h2><p>Questions about your account or an order?</p><button class="btn" data-go="support">Contact Support →</button></div></div>
+    ${section("📣 Announcements", empty("No announcements yet."))}`;
+  },
+  browse() {
+    const q = $("q").value.trim().toLowerCase();
+    const cats = [...new Set(products.map(p => p.categories?.name).filter(Boolean))];
+    let list = products.filter(p => (!cat || p.categories?.name === cat) && (!q || String(p.title).toLowerCase().includes(q)));
+    if (sort) list = [...list].sort((a,b) => sort === "low" ? a.price_usd - b.price_usd : sort === "high" ? b.price_usd - a.price_usd : new Date(b.published_at) - new Date(a.published_at));
+    const opt = (v, t, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`;
+    return section("Browse Marketplace", `<div class="filters"><select id="cat">${opt("","All categories",cat)}${cats.map(c => opt(c,c,cat)).join("")}</select>
+      <select id="sort">${opt("","Featured",sort)}${opt("new","Newest",sort)}${opt("low","Price: low to high",sort)}${opt("high","Price: high to low",sort)}</select></div>${productGrid(list, "No products match.")}`);
+  },
+  purchases: () => section("My Purchases", empty("Your product library is empty.")),
+  downloads: () => section("My Downloads", empty("No downloads yet. Files appear here after a verified payment.")),
+  orders: () => section("Orders &amp; Invoices", table(["Order","Date","Amount","Invoice"], "No orders yet.")),
+  payments: () => section("Payment History", table(["Date","Reference","Amount","Status"], "No payments yet.")),
+  wishlist: () => section("Wishlist", productGrid(products.filter(p => wish.includes(String(p.id))), "Tap ♡ on a product to save it here.")),
+  support: () => section("Help &amp; Support", empty("Support tickets are not available yet.")),
+  profile: () => section("My Profile", `<label>Name<input class="field" readonly value="${esc(user.full_name || "")}"></label>
+    <label>Email<input class="field" readonly value="${esc(user.email)}"></label>
+    <label>Preferred currency<select id="cur">${Object.keys(RATES).map(c => `<option ${c === currency ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    <p>Name, email and photo come from your Google account.</p>`)
+};
+
+function render() {
+  $("nav").innerHTML = Object.entries(PAGES).map(([k,t]) => `<button data-go="${k}" class="${k === view ? "on" : ""}">${icon(ICONS[k])}${t}</button>`).join("");
+  $("view").innerHTML = VIEWS[view]();
+  $("count").textContent = cart.reduce((n,i) => n + i.qty, 0);
+  renderCart();
+}
+function renderCart() {
+  const total = cart.reduce((n,i) => n + i.price * i.qty, 0);
+  $("cartBody").innerHTML = `<div class="head"><h2>Your Cart</h2><button data-act="close">✕</button></div>` + (cart.length
+    ? cart.map(i => `<div class="row"><div><strong>${esc(i.title)}</strong><br>${money(i.price)} × ${i.qty}</div><button class="link" data-remove="${esc(i.id)}">Remove</button></div>`).join("") + `<div class="row"><strong>Total</strong><strong>${money(total)}</strong></div><br><button class="btn" data-act="checkout">Proceed to Checkout</button>`
+    : empty("Your cart is empty."));
+}
+const find = id => products.find(p => String(p.id) === id);
+function add(id) {
+  const p = find(id); if (!p) return;
+  const item = cart.find(i => String(i.id) === id);
+  item ? item.qty++ : cart.push({ id:p.id, title:p.title, price:Number(p.price_usd || 0), cover:p.cover_image_url || "", qty:1 });
+  save("nexora_cart", cart); render(); $("modal").hidden = true; $("cart").hidden = false;
+}
+function open(id) {
+  const p = find(id); if (!p) return;
+  $("modalBody").innerHTML = `<div class="head"><h2>${esc(p.title)}</h2><button data-act="close">✕</button></div>
+    <div class="pic">${p.cover_image_url ? `<img src="${esc(p.cover_image_url)}" alt="">` : "📦"}</div>
+    <p style="margin:12px 0">${esc(p.short_description || "No description yet.")}</p><p><strong>${money(p.price_usd)}</strong> · ${esc(p.categories?.name || "Digital")}</p><br>
+    <button class="btn" data-add="${esc(p.id)}">Buy Now</button>`;
+  $("modal").hidden = false;
+}
+function go(to) { view = to; $("side").classList.remove("open"); render(); scrollTo(0,0); }
+
+document.addEventListener("click", e => {
+  if (e.target.classList.contains("overlay")) { e.target.hidden = true; return; }
+  if (!e.target.closest("aside, #menu")) $("side").classList.remove("open");
+  const el = e.target.closest("[data-go],[data-add],[data-wish],[data-open],[data-remove],[data-act]");
+  if (!el) return;
+  const d = el.dataset;
+  if (d.go) go(d.go);
+  else if (d.add) add(d.add);
+  else if (d.open) open(d.open);
+  else if (d.wish) { wish = wish.includes(d.wish) ? wish.filter(i => i !== d.wish) : [...wish, d.wish]; save("nexora_wishlist", wish); render(); }
+  else if (d.remove) { cart = cart.filter(i => String(i.id) !== d.remove); save("nexora_cart", cart); render(); }
+  else if (d.act === "menu") $("side").classList.toggle("open");
+  else if (d.act === "cart") $("cart").hidden = false;
+  else if (d.act === "close") { $("cart").hidden = true; $("modal").hidden = true; }
+  else if (d.act === "retry") load();
+  else if (d.act === "checkout") alert("Online payment is not available yet. Your cart is saved on this device.");
+  else if (d.act === "signout") { localStorage.removeItem("nexora_user"); location.replace("index.html"); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "cat") cat = e.target.value;
+  else if (e.target.id === "sort") sort = e.target.value;
+  else if (e.target.id === "cur") { currency = e.target.value; localStorage.setItem("nexora_currency", currency); }
+  else return;
+  render();
+});
+$("q").addEventListener("input", () => { view = "browse"; render(); });
+
+async function load() {
+  status = "loading"; render();
+  try {
+    const res = await fetch(API + "/api/products");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    products = await res.json(); status = "ok";
+  } catch (err) { console.error(err); status = "error"; }
+  render();
+}
+
+if (user && user.email) {
+  $("menu").innerHTML = icon("M4 6h16M4 12h16M4 18h16");
+  $("uname").textContent = user.full_name || user.email.split("@")[0];
+  $("av").textContent = (user.full_name || user.email)[0].toUpperCase();
+  if (user.avatar_url) {
+    const img = new Image(); img.referrerPolicy = "no-referrer"; img.alt = "";
+    img.onload = () => $("av").replaceChildren(img); img.src = user.avatar_url;
+  }
+  load();
+}
+</script>
+</body>
+</html>

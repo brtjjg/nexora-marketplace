@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
 import './config/database.js';
 import productsRouter from './routes/products.js';
+import authRouter from './routes/auth.js';  
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/products', productsRouter);
+app.use('/api/auth', authRouter);  
 
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, '0.0.0.0', () => {

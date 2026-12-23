@@ -2,8 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
-import productsRouter from './routes/products.js';
-import authRouter from './routes/auth.js';
 
 dotenv.config();
 
@@ -16,10 +14,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'nexora-marketplace-api' });
 });
 
-app.use('/api/products', productsRouter);
-app.use('/api/auth', authRouter);
-
 const PORT = process.env.PORT || 10000;
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Nexora API running on port ${PORT}`);
 });

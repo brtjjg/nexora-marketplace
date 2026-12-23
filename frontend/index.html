@@ -180,7 +180,7 @@
               <path fill="#FBBC05" d="M5.27 14.29A7.16 7.16 0 014.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.96 11.96 0 000 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>
             </svg>
-            <span>Sign in with Google</span>
+            <span id="google-signin-label">Sign in with Google</span>
           </button>
         </div>
       </div>
@@ -542,6 +542,16 @@
       return p.category || "Digital";
     }
 
+    function updateAuthUI() {
+      const label = document.getElementById("google-signin-label");
+      if (!label) return;
+      if (currentUser && currentUser.email) {
+        label.textContent = currentUser.name || currentUser.email.split("@")[0];
+      } else {
+        label.textContent = "Sign in with Google";
+      }
+    }
+
     function renderProducts() {
       const grid = document.getElementById("featured-products-grid");
       let filtered = allProducts.filter(p => {
@@ -622,8 +632,9 @@
           title: product.title,
           price: Number(product.price_usd || 0),
           category: getCategoryName(product),
-          cover: product.cover_image_url || ""
-        , qty: 1 });
+          cover: product.cover_image_url || "",
+          qty: 1
+        });
       }
       saveAndRenderCart();
       toggleCartDrawer(true);
@@ -719,7 +730,7 @@
       } else {
         container.innerHTML = `
           <div class="text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-lg p-3">
-            Google Sign-In is not configured. Set <code>GOOGLE_CLIENT_ID</code> to enable sign-in.
+            Google Sign-In is not configured or Google script has not loaded yet.
           </div>
         `;
       }
@@ -732,12 +743,26 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idToken: response.credential })
         });
+
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          const text = await res.text();
+          throw new Error(
+            `Backend returned non-JSON (HTTP ${res.status}). ` +
+            `Check that POST /api/auth/google exists on Render. ` +
+            `Response starts with: ${text.slice(0, 120)}`
+          );
+        }
+
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Sign-in failed");
+        if (!res.ok) throw new Error(data.error || `Sign-in failed (HTTP ${res.status})`);
+
         currentUser = data.user;
         localStorage.setItem("nexora_user", JSON.stringify(currentUser));
+        updateAuthUI();
         closeAuthModal();
       } catch (err) {
+        console.error("Google sign-in error:", err);
         alert(err.message || "Google sign-in failed");
       }
     }
@@ -755,7 +780,13 @@
     async function loadLiveProducts() {
       try {
         const res = await fetch(`${API_BASE_URL}/api/products`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const contentType = res.headers.get("content-type") || "";
+
+        if (!res.ok || !contentType.includes("application/json")) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status} non-JSON response: ${text.slice(0, 120)}`);
+        }
+
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
           allProducts = data;
@@ -773,6 +804,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("currency-selector").value = currentCurrency;
+      updateAuthUI();
       renderCart();
       loadLiveProducts();
     });

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA MARKETPLACE — Discover Digital Products. Unlock New Possibilities.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            nexora: {
+              bg: '#050d1a',
+              nav: '#071326',
+              card: '#0c1c36',
+              border: '#1a335c',
+              blue: '#0077ff',
+              cyan: '#00d4ff',
+            }
+          },
+          boxShadow: {
+            'glow-blue': '0 0 25px -5px rgba(0, 119, 255, 0.55)',
+            'glow-cyan': '0 0 25px -5px rgba(0, 212, 255, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #050d1a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #050d1a; }
+    ::-webkit-scrollbar-thumb { background: #1e3a6d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0077ff; }
+
+    .hero-glow {
+      background: radial-gradient(circle at 75% 45%, rgba(0,119,255,0.35) 0%, rgba(0,212,255,0.12) 40%, rgba(5,13,26,0) 75%);
+    }
+    .glass-nav {
+      background: rgba(7, 19, 38, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .text-gradient-cyan {
+      background: linear-gradient(90deg, #38bdf8 0%, #00d4ff 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #0066ff 0%, #0099ff 100%);
+      box-shadow: 0 4px 18px rgba(0,119,255,0.45);
+      transition: all .2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0,168,255,0.65);
+      filter: brightness(1.08);
+    }
+    .product-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      transition: all .25s cubic-bezier(.4,0,.2,1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 34px -8px rgba(0,119,255,0.35);
+    }
+    .cat-card { transition: all .25s ease; }
+    .cat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px -6px rgba(0,119,255,0.35);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float { animation: floatSlow 4s ease-in-out infinite; }
+    .animate-float-delayed { animation: floatSlow 5s ease-in-out 1.5s infinite; }
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 glass-nav border-b border-slate-800/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-[72px] gap-4">
+        
+        <div class="flex items-center gap-8">
+          <a href="#" class="flex items-center gap-2.5 group shrink-0">
+            <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-cyan-400 to-blue-700 flex items-center justify-center shadow-glow-blue">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19V5l16 14V5"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="text-white font-extrabold tracking-wider text-lg block">NEXORA</span>
+              <span class="text-[10px] font-semibold tracking-[0.24em] text-cyan-400 block">MARKETPLACE</span>
+            </div>
+          </a>
+
+          <nav class="hidden lg:flex items-center gap-1.5">
+            <button onclick="scrollToSection('home')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-glow-blue transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+              Home
+            </button>
+            <button onclick="scrollToSection('explore')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              Explore
+              <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button onclick="scrollToSection('categories')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              Categories
+              <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <button onclick="currentUser ? location.assign('website-build.html') : openAuthModal()" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">Custom Website</button>
+            <button onclick="scrollToSection('why-nexora')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              About
+            </button>
+            <button onclick="scrollToSection('footer')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10a6 6 0 10-12 0v4a2 2 0 002 2h1v-6H8v-1a4 4 0 118 0v1h-1v6h1a2 2 0 002-2v-4z"/></svg>
+              Support
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="relative hidden md:block w-44 xl:w-64">
+            <input id="search-input" type="text" placeholder="Search products..." oninput="filterProducts(this.value)"
+              class="w-full bg-[#08172e] border border-blue-900/70 focus:border-cyan-400 rounded-full py-2 pl-9 pr-3 text-sm text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 transition" />
+            <svg class="w-4 h-4 text-cyan-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </div>
+
+          <select id="currency-selector" onchange="changeCurrency(this.value)"
+            class="bg-[#08172e] border border-blue-900/70 hover:border-cyan-400 text-cyan-300 text-xs font-bold rounded-full px-2.5 py-2 focus:outline-none cursor-pointer transition">
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+            <option value="KES">KSh KES</option>
+            <option value="NGN">₦ NGN</option>
+          </select>
+
+          <button onclick="alert('Admin portal requires backend authentication (Phase 5).')" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-950/90 border border-indigo-500/40 text-indigo-300 hover:text-white hover:border-indigo-400 transition" title="Official Nexora Admin Control Centre">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+            Admin
+          </button>
+
+          <button onclick="toggleCartDrawer(true)" class="relative p-2 rounded-full bg-[#08172e] border border-blue-900/70 hover:border-cyan-400 text-slate-200 hover:text-white transition" title="Shopping Cart">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12m-8 3a1 1 0 100-2 1 1 0 000 2zm6 0a1 1 0 100-2 1 1 0 000 2z"/>
+            </svg>
+            <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
+          </button>
+
+          <button id="google-signin-btn" onclick="openAuthModal()" class="flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs px-3 py-2 rounded-full shadow transition shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 01-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29A7.16 7.16 0 014.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.96 11.96 0 000 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"/>
+            </svg>
+            <span id="google-signin-label">Sign in with Google</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="home" class="relative overflow-hidden border-b border-blue-950/80">
+    <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+    <div class="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-5 z-10">
+          <h1 class="text-4xl sm:text-5xl xl:text-[56px] font-extrabold tracking-tight leading-[1.08] text-white">
+            Discover Digital Products.<br />
+            <span class="text-gradient-cyan">Unlock New Possibilities.</span>
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+            Explore a growing collection of digital resources, professional tools, creative assets and innovative solutions from Nexora Marketplace.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="scrollToSection('explore')" class="btn-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-white font-bold text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              Explore Marketplace
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <button onclick="scrollToSection('categories')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-white font-bold text-sm border border-slate-600 hover:border-cyan-400 bg-slate-900/60 hover:bg-slate-800/80 transition">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              Discover Categories
+            </button>
+            <button onclick="currentUser ? location.assign('website-build.html') : openAuthModal()" class="px-6 py-3.5 rounded-full text-cyan-300 font-bold text-sm underline">Request a custom website</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 relative h-[290px] sm:h-[340px] flex items-center justify-center">
+          <div class="relative w-full max-w-[520px] h-full flex items-center justify-center">
+            <div class="relative z-10 w-[300px] sm:w-[360px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-cyan-500/40 shadow-glow-blue p-3">
+              <div class="bg-[#071326] rounded-xl h-[190px] flex flex-col items-center justify-center border border-blue-900/60 relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(0,212,255,0.22),transparent_70%)]"></div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-glow-cyan mb-3">
+                  <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19V5l16 14V5"/></svg>
+                </div>
+                <span class="text-white font-extrabold tracking-wider text-lg">NEXORA</span>
+                <span class="text-[10px] tracking-[0.25em] text-cyan-400 font-semibold">MARKETPLACE</span>
+              </div>
+              <div class="h-2 bg-slate-700 rounded-b-lg mt-1 mx-auto w-4/5"></div>
+            </div>
+            <div class="animate-float absolute top-2 left-2 sm:left-6 bg-blue-950/90 border border-cyan-400/50 rounded-xl p-2.5 shadow-glow-blue flex items-center gap-1.5">
+              <span class="text-cyan-300 font-mono text-xs font-bold">&lt;/&gt;</span>
+            </div>
+            <div class="animate-float-delayed absolute top-1 right-4 sm:right-10 bg-rose-950/90 border border-rose-400/50 rounded-xl p-2.5 shadow flex items-center gap-1.5">
+              <span class="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">PDF</span>
+            </div>
+            <div class="animate-float absolute bottom-4 left-4 sm:left-10 bg-indigo-950/90 border border-indigo-400/50 rounded-xl p-2.5 shadow flex items-center gap-1.5">
+              <span class="bg-indigo-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">Ps</span>
+            </div>
+            <div class="animate-float-delayed absolute bottom-2 right-4 sm:right-8 bg-emerald-950/90 border border-emerald-400/50 rounded-xl p-2.5 shadow flex items-center gap-1.5">
+              <span class="bg-emerald-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">XLS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR CATEGORIES -->
+  <section id="categories" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+      <div class="lg:w-52 shrink-0 border-l-4 border-blue-500 pl-4 py-1">
+        <h2 class="text-xl font-extrabold text-white leading-tight">Popular Categories</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Find exactly what you need</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 flex-1">
+        <button onclick="filterCategory('Website Templates')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-indigo-950/90 to-blue-900/80 border border-indigo-500/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-cyan-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <div>
+              <div class="text-white font-bold text-sm">Website Templates</div>
+              <div class="text-slate-400 text-xs">Modern designs &amp; themes</div>
+            </div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
+        </button>
+
+        <button onclick="filterCategory('Business Resources')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-emerald-950/90 to-teal-900/80 border border-emerald-500/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+            </div>
+            <div>
+              <div class="text-white font-bold text-sm">Business Resources</div>
+              <div class="text-slate-400 text-xs">Boost your business</div>
+            </div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
+        </button>
+
+        <button onclick="filterCategory('Creative Assets')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-pink-950/90 to-rose-900/80 border border-pink-500/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-center text-pink-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+            </div>
+            <div>
+              <div class="text-white font-bold text-sm">Creative Assets</div>
+              <div class="text-slate-400 text-xs">Graphics &amp; designs</div>
+            </div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
+        </button>
+
+        <button onclick="filterCategory('Software & Tools')" class="cat-card text-left p-4 rounded-2xl bg-gradient-to-r from-sky-950/90 to-cyan-900/80 border border-cyan-500/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+            </div>
+            <div>
+              <div class="text-white font-bold text-sm">Software &amp; Tools</div>
+              <div class="text-slate-400 text-xs">Productivity tools</div>
+            </div>
+          </div>
+          <span class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white text-xs">›</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section id="explore" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <h2 class="text-xl font-extrabold text-white">Featured Products</h2>
+        <span class="hidden sm:inline text-xs text-slate-400 ml-2">Handpicked digital products for you</span>
+      </div>
+      <button onclick="filterCategory('All')" class="text-cyan-400 hover:text-cyan-300 text-xs font-semibold flex items-center gap-1">
+        View All Products →
+      </button>
+    </div>
+
+    <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <!-- Populated by JavaScript from live API -->
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE NEXORA -->
+  <section id="why-nexora" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="rounded-2xl bg-[#08172e] border border-blue-900/60 p-5 sm:p-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+        <div class="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-blue-900/60 pb-3 sm:pb-0 sm:pr-4">
+          <div class="text-cyan-400">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm">Secure &amp; Reliable</div>
+            <div class="text-slate-400 text-xs">Transactions</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-blue-900/60 pb-3 sm:pb-0 sm:pr-4">
+          <div class="text-cyan-400">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm">Instant Digital</div>
+            <div class="text-slate-400 text-xs">Delivery</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-blue-900/60 pb-3 sm:pb-0 sm:pr-4">
+          <div class="text-cyan-400">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm">International</div>
+            <div class="text-slate-400 text-xs">Marketplace</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 border-b sm:border-b-0 sm:border-r border-blue-900/60 pb-3 sm:pb-0 sm:pr-4">
+          <div class="text-cyan-400">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10a6 6 0 10-12 0v4a2 2 0 002 2h1v-6H8v-1a4 4 0 118 0v1h-1v6h1a2 2 0 002-2v-4z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm">24/7 Customer</div>
+            <div class="text-slate-400 text-xs">Support</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-cyan-400">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-bold text-sm">Quality</div>
+            <div class="text-slate-400 text-xs">Products</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER BAR -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+    <div class="rounded-2xl bg-gradient-to-r from-[#071326] via-[#0a1f42] to-[#072a54] border border-cyan-500/30 p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+        </div>
+        <div>
+          <div class="text-white font-extrabold text-base">Stay Updated</div>
+          <div class="text-slate-400 text-xs">Subscribe to our newsletter and get the latest products, offers and updates.</div>
+        </div>
+      </div>
+      <form onsubmit="subscribeNewsletter(event)" class="flex w-full lg:w-auto max-w-xl flex-1 items-center bg-white rounded-full p-1">
+        <input id="newsletter-email" type="email" required placeholder="Enter your email address" class="flex-1 px-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none rounded-full" />
+        <button type="submit" class="btn-primary px-6 py-2 rounded-full text-white text-sm font-bold shrink-0">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer" class="bg-[#040a14] border-t border-slate-800/80 pt-10 pb-6 mt-auto">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 pb-8 border-b border-slate-800/70">
+        <div class="col-span-2 lg:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19V5l16 14V5"/></svg>
+            </div>
+            <div>
+              <div class="text-white font-extrabold text-sm tracking-wider">NEXORA</div>
+              <div class="text-[9px] tracking-[0.22em] text-cyan-400 font-semibold">MARKETPLACE</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 max-w-xs">Innovating Today. Empowering Tomorrow. International digital products marketplace.</p>
+        </div>
+
+        <div>
+          <div class="text-white font-bold text-xs uppercase tracking-wider mb-3">Marketplace</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#explore" class="hover:text-cyan-400">Explore</a></li>
+            <li><a href="#categories" class="hover:text-cyan-400">Categories</a></li>
+            <li><a href="#explore" class="hover:text-cyan-400">New Arrivals</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-white font-bold text-xs uppercase tracking-wider mb-3">Company</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#why-nexora" class="hover:text-cyan-400">About</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Contact</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Our Mission</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-white font-bold text-xs uppercase tracking-wider mb-3">Support</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#" class="hover:text-cyan-400">Help Centre</a></li>
+            <li><a href="#" class="hover:text-cyan-400">FAQs</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-white font-bold text-xs uppercase tracking-wider mb-3">Legal</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#" class="hover:text-cyan-400">Terms</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Privacy</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Refund Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-white font-bold text-xs uppercase tracking-wider mb-3">Account</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><button onclick="openAuthModal()" class="hover:text-cyan-400">Sign In</button></li>
+            <li><a href="#" class="hover:text-cyan-400">My Purchases</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between pt-5 text-xs text-slate-500 gap-3">
+        <span>© 2026 Nexora Marketplace. All rights reserved.</span>
+        <span>Digital Products. Global Access.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer" class="fixed inset-0 z-[60] hidden">
+    <div class="modal-backdrop absolute inset-0" onclick="toggleCartDrawer(false)"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-[#071326] border-l border-blue-900/80 flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-blue-900/60 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg>
+          <h3 class="text-white font-extrabold text-lg">Your Cart</h3>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="p-2 rounded-lg hover:bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+      <div class="p-5 border-t border-blue-900/60 space-y-4 bg-[#050d1a]">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400">Subtotal</span>
+          <span id="cart-subtotal" class="text-white font-extrabold text-lg">$0.00</span>
+        </div>
+        <button onclick="proceedToCheckout()" class="btn-primary w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2">
+          Proceed to Checkout →
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ACCOUNT VERIFICATION ANIMATION -->
+  <style>
+    #verify { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(3,10,28,.96); }
+    #verify.off { display: none; }
+    .v-ring { position: relative; width: 110px; height: 110px; }
+    .v-ring::before, .v-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 4px solid transparent; border-top-color: #00d4ff; animation: vspin 1s linear infinite; }
+    .v-ring::after { inset: 12px; border-top-color: #0077ff; animation-duration: 1.6s; animation-direction: reverse; }
+    .v-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 34px sans-serif; color: #fff; animation: vpulse 1.4s ease-in-out infinite; }
+    #verify.done .v-ring::before, #verify.done .v-ring::after { animation: none; border-color: #22c55e; }
+    #verify.done .v-ring span { color: #22c55e; animation: vpop .4s ease-out; }
+    @keyframes vspin { to { transform: rotate(360deg); } }
+    @keyframes vpulse { 50% { opacity: .4; transform: scale(.85); } }
+    @keyframes vpop { from { transform: scale(0); } 70% { transform: scale(1.3); } }
+  </style>
+  <div id="verify" class="off" role="status" aria-live="polite">
+    <div class="v-ring"><span id="verify-mark">N</span></div>
+    <div id="verify-title" class="text-xl font-extrabold text-white"></div>
+    <div id="verify-note" class="text-sm text-slate-400"></div>
+  </div>
+
+  <!-- GOOGLE SIGN-IN MODAL -->
+  <div id="auth-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+    <div class="modal-backdrop absolute inset-0" onclick="closeAuthModal()"></div>
+    <div class="relative bg-[#0b1b36] border border-blue-800/80 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">✕</button>
+      <div class="text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-glow-blue">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19V5l16 14V5"/></svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-white">Sign in to Nexora Marketplace</h3>
+        <p class="text-xs text-slate-400">Use your Google account to access purchases, downloads and checkout.</p>
+        <div id="google-btn-container" class="flex justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = "https://nexora-marketplace-xis4.onrender.com";
+
+    // Google Client ID is a public identifier — safe to hardcode.
+    const GOOGLE_CLIENT_ID = "243689444748-tm3cu1e9jg9j3tf8i2h2f0cgnpgsr239.apps.googleusercontent.com";
+
+    const CURRENCIES = {
+      USD: { symbol: "$", rate: 1 },
+      EUR: { symbol: "€", rate: 0.92 },
+      GBP: { symbol: "£", rate: 0.80 },
+      KES: { symbol: "KSh ", rate: 130 },
+      NGN: { symbol: "₦", rate: 1500 }
+    };
+
+    let allProducts = [];
+    let activeCategory = "All";
+    let searchQuery = "";
+    let currentCurrency = localStorage.getItem("nexora_currency") || "USD";
+    let cart = JSON.parse(localStorage.getItem("nexora_cart") || "[]");
+    let currentUser = JSON.parse(localStorage.getItem("nexora_user") || "null");
+
+    function formatPrice(usdPrice) {
+      const cfg = CURRENCIES[currentCurrency] || CURRENCIES.USD;
+      const converted = Number(usdPrice) * cfg.rate;
+      return `${cfg.symbol}${converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function changeCurrency(code) {
+      currentCurrency = code;
+      localStorage.setItem("nexora_currency", code);
+      document.getElementById("currency-selector").value = code;
+      renderProducts();
+      renderCart();
+    }
+
+    function getCategoryName(p) {
+      if (p.categories && p.categories.name) return p.categories.name;
+      return p.category || "Digital";
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setVerify(state, title, note) {
+      const box = document.getElementById("verify");
+      box.className = state;
+      document.getElementById("verify-title").textContent = title;
+      document.getElementById("verify-note").textContent = note;
+    }
+
+    function updateAuthUI() {
+      const label = document.getElementById("google-signin-label");
+      if (!label) return;
+      if (currentUser && currentUser.email) {
+        label.textContent = "My Dashboard";
+      } else {
+        label.textContent = "Sign in with Google";
+      }
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("featured-products-grid");
+      let filtered = allProducts.filter(p => {
+        const catName = getCategoryName(p);
+        const matchCat = activeCategory === "All" || catName === activeCategory;
+        const matchSearch = !searchQuery ||
+          (p.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+          catName.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">No digital products match your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const catName = getCategoryName(p);
+        const stars = p.review_count > 0
+          ? `<span class="text-amber-500">★</span><span class="font-semibold text-slate-800">${Number(p.rating).toFixed(1)}</span><span>(${Number(p.review_count)})</span>`
+          : "<span>No reviews yet</span>";
+        const badge = p.badge || catName;
+        const cover = p.cover_image_url;
+        return `
+          <div class="product-card flex flex-col justify-between">
+            <div>
+              <div class="relative h-32 bg-gradient-to-br from-blue-100 via-slate-100 to-cyan-100 flex items-center justify-center overflow-hidden">
+                ${cover
+                  ? `<img src="${esc(cover)}" alt="${esc(p.title)}" class="w-full h-full object-cover" />`
+                  : `<span class="text-4xl select-none">📦</span>`}
+                <span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 shadow flex items-center justify-center text-slate-600 text-xs">♡</span>
+                <span class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded">${esc(badge)}</span>
+              </div>
+              <div class="p-3.5">
+                <h3 class="font-extrabold text-sm text-slate-900 leading-snug line-clamp-2">${esc(p.title)}</h3>
+                <div class="flex items-center gap-1 mt-1.5 text-xs text-slate-600">
+                  ${stars}
+                </div>
+                <div class="mt-1 font-extrabold text-base text-slate-900">${formatPrice(p.price_usd || 0)}</div>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5">
+              <button onclick="addToCart('${p.id}')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition shadow">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12"/></svg>
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      renderProducts();
+      document.getElementById("explore").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function filterProducts(val) {
+      searchQuery = val;
+      activeCategory = "All";
+      renderProducts();
+      if (val.length > 0) {
+        document.getElementById("explore").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function addToCart(productId) {
+      const product = allProducts.find(p => String(p.id) === String(productId));
+      if (!product) return;
+      const existing = cart.find(item => String(item.id) === String(productId));
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          title: product.title,
+          price: Number(product.price_usd || 0),
+          category: getCategoryName(product),
+          cover: product.cover_image_url || "",
+          qty: 1
+        });
+      }
+      saveAndRenderCart();
+      toggleCartDrawer(true);
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => String(item.id) !== String(productId));
+      saveAndRenderCart();
+    }
+
+    function saveAndRenderCart() {
+      localStorage.setItem("nexora_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      const badge = document.getElementById("cart-count-badge");
+      const container = document.getElementById("cart-items-container");
+      const subtotalEl = document.getElementById("cart-subtotal");
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = totalItems;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center text-slate-400 py-16 text-sm">Your cart is empty.<br/>Add digital products to get started.</div>`;
+        subtotalEl.textContent = formatPrice(0);
+        return;
+      }
+
+      let subtotalUsd = 0;
+      container.innerHTML = cart.map(item => {
+        subtotalUsd += Number(item.price) * item.qty;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0c1c36] border border-blue-900/60">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-lg bg-blue-500/15 flex items-center justify-center overflow-hidden text-2xl">
+                ${item.cover ? `<img src="${esc(item.cover)}" class="w-full h-full object-cover" />` : "📦"}
+              </div>
+              <div>
+                <div class="text-white font-bold text-sm">${esc(item.title)}</div>
+                <div class="text-slate-400 text-xs">${formatPrice(item.price)} × ${item.qty}</div>
+              </div>
+            </div>
+            <button onclick="removeFromCart('${item.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+          </div>
+        `;
+      }).join("");
+
+      subtotalEl.textContent = formatPrice(subtotalUsd);
+    }
+
+    function toggleCartDrawer(open) {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.toggle("hidden", !open);
+    }
+
+    function proceedToCheckout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty.");
+        return;
+      }
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+      alert("Checkout ready. Cart saved for signed-in user: " + currentUser.email);
+    }
+
+    function openAuthModal() {
+      if (currentUser) { location.href = "customer.html"; return; }
+      document.getElementById("auth-modal").classList.remove("hidden");
+      document.getElementById("auth-modal").classList.add("flex");
+      initGoogleButton();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+      document.getElementById("auth-modal").classList.remove("flex");
+    }
+
+    function initGoogleButton() {
+      const container = document.getElementById("google-btn-container");
+      if (GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith("YOUR_") && window.google && window.google.accounts) {
+        container.innerHTML = "";
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential
+        });
+        google.accounts.id.renderButton(container, {
+          theme: "outline",
+          size: "large",
+          width: 280
+        });
+      } else {
+        container.innerHTML = `
+          <div class="text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-lg p-3">
+            Google Sign-In is not configured or Google script has not loaded yet.
+          </div>
+        `;
+      }
+    }
+
+    async function handleGoogleCredential(response) {
+      closeAuthModal();
+      setVerify("", "Verifying your account…", "Checking your Google sign-in");
+      const slow = setTimeout(() => setVerify("", "Verifying your account…", "The server is waking up. This can take up to a minute."), 6000);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: response.credential })
+        });
+
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          const text = await res.text();
+          throw new Error(
+            `Backend returned non-JSON (HTTP ${res.status}). ` +
+            `Check that POST /api/auth/google exists on Render. ` +
+            `Response starts with: ${text.slice(0, 120)}`
+          );
+        }
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `Sign-in failed (HTTP ${res.status})`);
+
+        currentUser = data.user;
+        localStorage.setItem("nexora_user", JSON.stringify(currentUser));
+        updateAuthUI();
+        clearTimeout(slow);
+        document.getElementById("verify-mark").textContent = "✓";
+        setVerify("done", "Account verified", "Opening your dashboard…");
+        setTimeout(() => { location.href = "customer.html"; }, 1200);
+      } catch (err) {
+        clearTimeout(slow);
+        setVerify("off", "", "");
+        console.error("Google sign-in error:", err);
+        alert(err.message || "Google sign-in failed");
+      }
+    }
+
+    function subscribeNewsletter(e) {
+      e.preventDefault();
+      alert("Newsletter subscription request recorded. Connect Brevo double opt-in to complete.");
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function loadLiveProducts() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/products`);
+        const contentType = res.headers.get("content-type") || "";
+
+        if (!res.ok || !contentType.includes("application/json")) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status} non-JSON response: ${text.slice(0, 120)}`);
+        }
+
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          allProducts = data;
+          renderProducts();
+        } else {
+          document.getElementById("featured-products-grid").innerHTML =
+            `<div class="col-span-full text-center py-10 text-slate-400 text-sm">No published products available yet.</div>`;
+        }
+      } catch (err) {
+        console.error("Failed to load products from Render API:", err);
+        document.getElementById("featured-products-grid").innerHTML =
+          `<div class="col-span-full text-center py-10 text-rose-400 text-sm">Unable to load products from API. Please check Render logs.</div>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("currency-selector").value = currentCurrency;
+      updateAuthUI();
+      renderCart();
+      loadLiveProducts();
+    });
+  </script>
+</body>
+</html>

@@ -504,7 +504,10 @@
 
   <script>
     const API_BASE_URL = "https://nexora-marketplace-xis4.onrender.com";
-    const GOOGLE_CLIENT_ID = window.VITE_GOOGLE_CLIENT_ID || "";
+
+    // Google Client ID is a public identifier — safe to hardcode.
+    // Replace this value with your actual Client ID from Google Cloud Console.
+    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
 
     const CURRENCIES = {
       USD: { symbol: "$", rate: 1 },
@@ -703,7 +706,7 @@
 
     function initGoogleButton() {
       const container = document.getElementById("google-btn-container");
-      if (GOOGLE_CLIENT_ID && window.google && window.google.accounts) {
+      if (GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith("YOUR_") && window.google && window.google.accounts) {
         container.innerHTML = "";
         google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,

@@ -8,6 +8,7 @@ import productsRouter from './routes/products.js';
 import authRouter from './routes/auth.js';
 import buildsRouter from './routes/builds.js';
 import adminRouter from './routes/admin.js';  
+import reviewsRouter from './routes/reviews.js';
 
 if (!process.env.FRONTEND_URL) {
   throw new Error('FRONTEND_URL is required in production');
@@ -43,6 +44,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/products', productsRouter);
+app.use('/api/reviews', reviewsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/builds', buildsRouter);
 app.use('/api/admin', adminRouter);  

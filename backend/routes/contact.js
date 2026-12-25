@@ -1,0 +1,32 @@
+import express from 'express';
+import crypto from 'node:crypto';
+import rateLimit from 'express-rate-limit';
+import { supabase } from '../config/database.js';
+import { sendNotice } from '../config/notify.js';
+
+const router = express.Router();
+// Stops the form being used to flood inboxes
+const limit = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: { error: 'Too many messages. Please try again later.' } });
+
+router.post('/', limit, async (req, res) => {
+  const text = (key, max) => String(req.body?.[key] ?? '').trim().slice(0, max);
+  const ticket = {
+    ticket_no: 'NXT-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
+    name: text('name', 100), email: text('email', 200), order_ref: text('order_ref', 60),
+    category: text('category', 60), subject: text('subject', 150), message: text('message', 3000)
+  };
+  if (!ticket.name || !ticket.subject || !ticket.message || !/^\S+@\S+\.\S+$/.test(ticket.email)) {
+    return res.status(400).json({ error: 'Please fill in your name, email, subject and message.' });
+  }
+  const { error } = await supabase.from('support_tickets').insert(ticket);
+  if (error) {
+    console.error('Ticket not saved:', error.message);
+    return res.status(500).json({ error: 'Could not send. Please try again.' });
+  }
+  await sendNotice(ticket.email, 'We received your enquiry', `Your reference is ${ticket.ticket_no}. We will reply by email.`);
+  await sendNotice(process.env.ADMIN_EMAIL || 'superadminnexoraacademy@gmail.com', `New enquiry ${ticket.ticket_no}`,
+    `${ticket.name} (${ticket.email}), ${ticket.category}. ${ticket.subject}: ${ticket.message} ${ticket.order_ref ? 'Order: ' + ticket.order_ref : ''}`, 'Hello Admin,');
+  res.status(201).json({ ticket_no: ticket.ticket_no });
+});
+
+export default router;

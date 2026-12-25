@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexora Marketplace</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#030b22;color:#fff}
+header{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #12306b;font-weight:800}
+a{color:#38bdf8;text-decoration:none}
+main{max-width:1000px;margin:auto;padding:14px;display:grid;gap:14px}
+.box{background:#07153a;border:1px solid #17408f;border-radius:14px;padding:16px;display:grid;gap:10px}
+img{width:100%;border-radius:12px}
+.price{font-size:30px;font-weight:800}
+.btn{width:100%;border:0;border-radius:10px;padding:13px;background:#0a55ff;color:#fff;font:700 15px inherit;cursor:pointer}
+.alt{background:none;border:1px solid #1b8cff}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.star{color:#ffc400}.save{color:#35e08a}.muted{color:#9fb0d8;font-size:14px}
+.total{color:#ffd21e;font-size:24px;font-weight:800}
+.bar{flex:1;height:8px;background:#1b2b55;border-radius:8px}.bar i{display:block;height:100%;background:#ffc400;border-radius:8px}
+input{flex:1;min-width:0;background:#030b22;border:1px solid #2a4f99;border-radius:10px;padding:12px;color:#fff}
+</style>
+</head>
+<body>
+<header><a href="index.html">NEXORA MARKETPLACE</a><a href="#cart">🛒 <span id="count">0</span></a></header>
+<main id="view"></main>
+<script>
+const API = 'https://nexora-marketplace-xis4.onrender.com/api';
+const id = new URLSearchParams(location.search).get('id');
+const view = document.getElementById('view');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = n => '$' + Number(n || 0).toFixed(2);
+const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+const getCart = () => { try { return JSON.parse(localStorage.getItem('nexora_cart')) || []; } catch { return []; } };
+const setCart = c => { localStorage.setItem('nexora_cart', JSON.stringify(c)); count(); };
+const count = () => document.getElementById('count').textContent = getCart().reduce((n, i) => n + i.qty, 0);
+const json = async (path, options) => { const r = await fetch(API + path, options); if (!r.ok) throw new Error(r.status); return r.json(); };
+let product;
+
+async function productPage() {
+  view.innerHTML = '<p>Loading… the server may take a minute to wake up.</p>';
+  const data = await json('/products');
+  const list = Array.isArray(data) ? data : data.products || data.data || [];
+  product = list.find(p => String(p.id) === id);
+  if (!product) { view.innerHTML = '<p>Product not found.</p>'; return; }
+  view.innerHTML = `<div class="box">
+    ${product.cover_image_url ? `<img src="${esc(product.cover_image_url)}" alt="">` : ''}
+    <span class="muted">${esc(product.categories?.name || 'Digital product')}</span>
+    <h1>${esc(product.title)}</h1>
+    <div class="price">${money(product.price_usd)}</div>
+    <p>${esc(product.short_description)}</p>
+    <button class="btn" data-act="add">Add to Cart</button>
+    <button class="btn alt" data-act="buy">Buy Now</button>
+  </div><div class="box" id="reviews">Loading reviews…</div>`;
+  const box = document.getElementById('reviews');
+  try {
+    const { average, total, reviews } = await json('/reviews/' + encodeURIComponent(id));
+    const bars = total === reviews.length ? [5,4,3,2,1].map(s => {
+      const pct = Math.round(reviews.filter(r => r.rating === s).length / total * 100);
+      return `<div class="line"><span>${s} ★</span><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`;
+    }).join('') : '';
+    box.innerHTML = '<h2>Customer Reviews</h2>' + (total
+      ? `<div class="price">${average} <span class="star">${stars(average)}</span></div><p class="muted">Based on ${total} verified reviews</p>${bars}` +
+        reviews.map(r => `<div class="box"><span class="star">${stars(r.rating)}</span><p>${esc(r.comment)}</p><span class="muted"><span class="save">✓ Verified Purchase</span> · ${new Date(r.created_at).toLocaleDateString('en-KE')}</span></div>`).join('')
+      : '<p class="muted">No reviews yet. Only verified buyers can leave one.</p>');
+  } catch { box.textContent = 'Reviews could not be loaded.'; }
+}
+
+async function cartPage() {
+  const cart = getCart();
+  if (!cart.length) { view.innerHTML = '<div class="box"><h1>Your Cart</h1><p>Your cart is empty.</p><a href="index.html">← Continue Shopping</a></div>'; return; }
+  const subtotal = cart.reduce((n, i) => n + i.price * i.qty, 0);
+  view.innerHTML = `<div class="box"><h1>🛒 Your Cart</h1>${cart.map((i, k) => `<div class="line"><div><b>${esc(i.title)}</b><br><span class="muted">${money(i.price)} × ${i.qty}</span></div><button class="btn alt" style="width:auto" data-remove="${k}">🗑</button></div>`).join('')}</div>
+    <div class="box"><h3>Have a Coupon Code?</h3><div class="line"><input placeholder="Coupons coming soon" disabled><button class="btn alt" style="width:auto" disabled>Apply</button></div></div>
+    <div class="box"><h2>Cart Summary</h2>
+      <div class="line"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+      <div class="line"><span>Discount</span><span class="save" id="discount">…</span></div>
+      <div class="line"><b>Total</b><span class="total" id="total">…</span></div>
+      <button class="btn" disabled>Checkout coming soon</button><a href="index.html">← Continue Shopping</a></div>`;
+  const show = (d, t) => { const a = document.getElementById('discount'); if (!a) return; a.textContent = d; document.getElementById('total').textContent = t; };
+  try {
+    const r = await json('/cart/discount-preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(i => ({ id: i.id, qty: i.qty })) }) });
+    show('−' + money(r.discount), money(r.total) + ' USD');
+  } catch { show('Unavailable', money(subtotal) + ' USD'); }
+}
+
+const route = () => (location.hash === '#cart' || !id ? cartPage() : productPage())
+  .catch(() => view.innerHTML = '<p>Could not load. Please refresh.</p>');
+
+view.addEventListener('click', e => {
+  const { act, remove } = e.target.dataset;
+  const cart = getCart();
+  if (remove !== undefined) { cart.splice(remove, 1); setCart(cart); route(); }
+  if (!act) return;
+  if (!cart.some(i => String(i.id) === id)) cart.push({ id: product.id, title: product.title, price: Number(product.price_usd), cover: product.cover_image_url || '', qty: 1 });
+  setCart(cart);
+  if (act === 'buy') location.hash = 'cart'; else e.target.textContent = 'Added ✓';
+});
+addEventListener('hashchange', route);
+count(); route();
+</script>
+</body>
+</html>

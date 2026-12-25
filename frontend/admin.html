@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Nexora Marketplace</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:14px Inter,system-ui,sans-serif;background:#f4f7fd;color:#0b1b45}
+button,input,select{font:inherit}
+aside{position:fixed;inset:0 auto 0 0;width:236px;background:linear-gradient(180deg,#06215c,#030f2e);color:#fff;padding:16px 10px;overflow-y:auto;z-index:5;transition:transform .2s}
+aside strong{display:block;text-align:center;font-size:18px}
+.badge{display:block;width:max-content;margin:8px auto 14px;background:#128a4a;border-radius:20px;padding:2px 14px;font-size:12px}
+aside h3{font-size:11px;color:#8fa6dc;border-top:1px solid #1c356f;margin:10px 8px 4px;padding-top:12px}
+aside button{display:block;width:100%;background:none;border:0;color:#dbe5ff;text-align:left;padding:9px 12px;border-radius:9px;cursor:pointer}
+aside button.on{background:#0b63f6;color:#fff;font-weight:700}
+main{margin-left:236px;padding:0 18px 18px}
+body.closed aside{transform:translateX(-100%)}body.closed main{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;margin:0 -18px 14px;padding:12px 18px;border-bottom:1px solid #e3e9f6}
+header input{flex:1;min-width:140px;max-width:320px;margin-left:auto;border:1px solid #d5def2;border-radius:20px;padding:9px 14px;background:#f1f5fd}
+.icon{background:none;border:0;font-size:20px;cursor:pointer}
+header small{display:block;color:#64708c}
+.hero{background:linear-gradient(110deg,#04123a,#0b4fd0);color:#fff;border-radius:12px;padding:22px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #dce5f7;border-radius:12px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.stats .card{margin:0;text-align:left;cursor:pointer;color:inherit}
+.stats b{display:block;font-size:24px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+h2{font-size:17px;margin-bottom:10px}h1{font-size:21px;margin-bottom:12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick button{border:1px solid #dce5f7;background:#fff;border-radius:10px;padding:14px 8px;font-weight:700;cursor:pointer;color:inherit}
+.tabs{float:right}.tabs button{border:1px solid #d5def2;background:#fff;padding:5px 12px;cursor:pointer}.tabs .on{background:#0b63f6;color:#fff}
+svg{width:100%;height:auto;font-size:11px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e8eefb}
+input,select{padding:8px;border:1px solid #cbd8f5;border-radius:7px;width:100%;background:#fff}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;align-items:end}
+.act{display:inline-block;font-weight:700;background:#0b63f6;color:#fff;border:0;border-radius:20px;padding:9px 16px;cursor:pointer;text-decoration:none}
+summary{cursor:pointer;margin-top:8px;color:#0b63f6}
+#msg{font-weight:600;margin-bottom:8px}
+@media(max-width:1200px){.stats{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}}
+@media(max-width:760px){
+ aside{transform:translateX(-100%)}body.open aside{transform:none;box-shadow:0 0 0 100vmax #0008}
+ main,body.closed main{margin:0;padding:0 12px 12px}header{margin:0 -12px 12px;padding:10px 12px}
+ header input{order:5;flex-basis:100%;max-width:none}.who{display:none}
+ .stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<aside></aside>
+<main>
+<header><button class="icon" data-menu aria-label="Menu">☰</button><div><strong>Nexora Marketplace</strong><small>Innovating Today. Empowering Tomorrow.</small></div>
+<input id="q" type="search" placeholder="Search this page…"><button class="icon" data-tab="notifications" aria-label="Notifications">🔔<sup id="bell"></sup></button><div class="who"><strong id="who"></strong><small>Administrator</small></div></header>
+<div id="msg" role="alert"></div><div id="view"></div>
+</main>
+<script>
+const API = "https://nexora-marketplace-xis4.onrender.com/api/admin";
+const user = JSON.parse(localStorage.getItem("nexora_user") || "null");
+if (!user?.token || !user.is_admin) location.replace("index.html");
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function signOut() { localStorage.removeItem("nexora_user"); location.replace("index.html"); }
+async function api(path, body, method = body ? "PATCH" : "GET") {
+  const r = await fetch(API + path, { method, body: body && JSON.stringify(body),
+    headers: { Authorization: "Bearer " + user.token, "Content-Type": "application/json" } });
+  if (r.status === 401) signOut();
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+const opts = (list, on) => list.map(([v, t]) => `<option value="${v}" ${String(v) === String(on) ? "selected" : ""}>${t}</option>`).join("");
+const MENU = [["", ["overview:▦ Overview", "products:📦 Products", "orders:🛒 Orders", "customers:👥 Customers", "categories:📁 Categories"]],
+  ["Business management", ["publishing:☁️ Publishing Centre", "requests:📄 Website Requests", "reviews:⭐ Reviews", "support:🎧 Customer Support", "payments:💳 Payments & Revenue", "analytics:📊 Analytics & Reports"]],
+  ["System", ["studio:🤖 Studio AI", "notifications:🔔 Notifications", "settings:⚙️ Settings", "security:🛡️ Security & Access", "signout:↪ Sign out"]]];
+$("aside").innerHTML = '<strong>NEXORA<br>MARKETPLACE</strong><span class="badge">Admin</span>' + MENU.map(([h, items]) => (h ? `<h3>${h}</h3>` : "") + items.map(i => { const [k, t] = i.split(":"); return `<button data-tab="${k}">${t}</button>`; }).join("")).join("");
+$("#who").textContent = user?.full_name || "Admin";
+let range = 6, data;
+function chart(list) {
+  const now = new Date(), key = d => d.getFullYear() * 12 + d.getMonth();
+  const first = range || Math.max(6, ...list.map(r => key(now) - key(new Date(r.at)) + 1));
+  const months = Array.from({ length: first }, (_, i) => new Date(now.getFullYear(), now.getMonth() - first + 1 + i, 1));
+  const sums = months.map(m => list.filter(r => key(new Date(r.at)) === key(m)).reduce((n, r) => n + r.amount, 0));
+  const max = Math.max(1, ...sums), x = i => 50 + i * 530 / (first - 1), y = v => 180 - v / max * 160, step = Math.ceil(first / 8);
+  return `<svg viewBox="0 0 600 210" role="img" aria-label="Revenue by month">${[0, .5, 1].map(f => `<path d="M50 ${y(max * f)}H580" stroke="#e3e9f6"/><text x="0" y="${y(max * f) + 4}">$${Math.round(max * f * 100) / 100}</text>`).join("")}
+    <polyline fill="none" stroke="#0b63f6" stroke-width="3" points="${sums.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>
+    ${sums.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#0b63f6"><title>$${v}</title></circle>${i % step ? "" : `<text x="${x(i) - 10}" y="202">${months[i].toLocaleString("en", { month: "short" })}</text>`}`).join("")}</svg>`;
+}
+const total = d => d.revenue.reduce((n, r) => n + r.amount, 0);
+const revenueCard = d => `<div class="card"><div class="tabs">${[[6, "6M"], [12, "1Y"], [0, "All"]].map(([v, t]) => `<button data-range="${v}" class="${v === range ? "on" : ""}">${t}</button>`).join("")}</div><h2>Revenue Analytics</h2><p>Website build payments, $${total(d).toLocaleString()} in total</p>${chart(d.revenue)}</div>`;
+const activityCard = d => `<div class="card"><h2>Recent Activity</h2>${d.activity.map(a => `<div class="row"><span>${a.icon} ${esc(a.text)}</span><small>${new Date(a.at).toLocaleDateString()}</small></div>`).join("") || "Nothing yet."}</div>`;
+const views = {
+  overview: d => `<div class="hero"><h1>👋 Good ${["morning", "afternoon", "evening"][new Date().getHours() < 12 ? 0 : new Date().getHours() < 17 ? 1 : 2]}, Admin!</h1>Here's what's happening with your Nexora Marketplace today.</div>
+    <div class="stats">${[["📦", "Total Products", d.products, "products"], ["✅", "Published Products", d.published, "products"], ["👥", "Total Customers", d.customers, "customers"], ["🛒", "Unpaid Quotes", d.unpaid, "requests"], ["💰", "Total Revenue", "$" + total(d).toLocaleString(), "payments"], ["📋", "Pending Requests", d.pending, "requests"]].map(([i, t, n, k]) => `<button class="card" data-tab="${k}">${i} ${t}<b>${n}</b></button>`).join("")}</div>
+    <div class="cols">${revenueCard(d)}<div class="card"><h2>⚡ Quick Actions</h2><div class="quick">${[["products", "📦 Manage Products"], ["categories", "📁 New Category"], ["requests", "📄 Website Requests"], ["analytics", "📊 View Reports"]].map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join("")}</div></div>
+    ${activityCard(d)}<div class="hero"><h2>Nexora Marketplace</h2><p>Your trusted digital products marketplace in Kenya and beyond.</p><br><a class="act" href="index.html">Open marketplace</a></div></div>`,
+  settings: () => `<div class="card"><h2>Email check</h2><p>Send a test email to yourself. Any problem is shown at the top.</p><br><button class="act" data-testmail>Send test email</button></div>`,
+  analytics: revenueCard, payments: revenueCard, notifications: activityCard,
+  categories: d => `<form class="card form" id="newcat"><label>New category name<input name="name" required></label><button class="act">Add category</button></form>` + d.map(c => `<div class="card"><strong>${esc(c.name)}</strong><br>${esc(c.slug)}</div>`).join(""),
+  requests: d => d.map(o => `<div class="card"><strong>${esc(o.order_no)} · ${esc(o.brief.business)}</strong><br>${esc(o.email)} · ${esc(o.type)} · ${o.deposit_paid_at ? "Deposit paid" : o.total_usd === null ? "Awaiting quotation" : "Quoted"}
+    <details><summary>Full request</summary>${Object.entries(o.brief).map(([k, v]) => `<p><b>${esc(k.replace(/_/g, " "))}:</b> ${esc([].concat(v).join(", "))}</p>`).join("")}</details>
+    <form class="form" data-id="${o.id}"><label>Quote (USD)<input name="total_usd" type="number" min="1" step="0.01" value="${o.total_usd ?? ""}" ${o.deposit_paid_at ? "readonly" : ""}></label>
+    <label>Phase<select name="phase">${opts([[1, "Submitted"], [2, "Discovery"], [3, "Design"], [4, "Development"], [5, "QA & launch"]], o.phase)}</select></label>
+    <label>Progress %<input name="progress" type="number" min="0" max="100" value="${o.progress}"></label>
+    <label>Final payment<select name="qa_approved">${opts([["", "Locked"], ["1", "QA approved"]], o.qa_approved ? "1" : "")}</select></label><button class="act">Save</button></form></div>`).join("") || "No requests yet.",
+  support: d => d.map(t => `<div class="card"><strong>${esc(t.ticket_no)} · ${esc(t.subject)}</strong><br>${esc(t.name)} · ${esc(t.category)}${t.order_ref ? " · Order " + esc(t.order_ref) : ""}<p style="white-space:pre-wrap">${esc(t.message)}</p><a class="act" href="mailto:${encodeURIComponent(t.email)}?subject=${encodeURIComponent("Re: " + t.subject + " (" + t.ticket_no + ")")}">Reply by email</a><div class="form"><select data-ticket="${t.id}" aria-label="Status">${opts(["Submitted", "Under Review", "Awaiting Customer Response", "Resolved", "Closed"].map(v => [v, v]), t.status)}</select></div></div>`).join("") || "No enquiries yet.",
+  reviews: d => d.map(r => `<div class="card"><strong>${esc(r.product)}</strong><br>${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)} · ${esc(r.email)}<p>${esc(r.comment) || "No comment"}</p><button class="act" data-review="${r.id}" data-status="approved">Approve</button> <button class="act" data-review="${r.id}" data-status="rejected">Reject</button></div>`).join("") || "No reviews waiting for approval.",
+  products: d => d.map(p => `<div class="card"><strong>${esc(p.title)}</strong><br>$${esc(p.price_usd)}<div class="form"><select data-product="${p.id}" aria-label="Status">${opts([["draft", "Draft"], ["published", "Published"], ["archived", "Archived"]], p.status)}</select></div></div>`).join("") || "No products yet.",
+  customers: d => d.map(c => `<div class="card"><strong>${esc(c.full_name)}</strong><br>${esc(c.email)}<br>Last sign-in: ${esc(c.last_login_at?.slice(0, 10))}</div>`).join("") || "No customers yet."
+};
+let tab = "overview";
+const SOURCE = { overview: "overview", analytics: "overview", payments: "overview", notifications: "overview", requests: "requests", products: "products", customers: "customers", categories: "categories", reviews: "../reviews/admin/pending", support: "../contact/admin" };
+const title = t => $(`aside [data-tab="${t}"]`).textContent.replace(/^\S+ /, "");
+function paint() { $("#view").innerHTML = (tab === "overview" ? "" : `<h1>${title(tab)}</h1>`) + views[tab](data); }
+async function open(t) {
+  tab = t; document.body.classList.remove("open"); $("#q").value = "";
+  document.querySelectorAll("aside button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  if (t === "settings") return $("#view").innerHTML = `<h1>${title(t)}</h1>` + views.settings();
+  if (!SOURCE[t]) return $("#view").innerHTML = `<h1>${title(t)}</h1><div class="card">This section is not built yet.</div>`;
+  $("#view").innerHTML = "Loading…";
+  try {
+    const d = await api("/" + SOURCE[t]); if (t !== tab) return;
+    data = d; if (SOURCE[t] === "overview") $("#bell").textContent = d.pending || "";
+    paint();
+  } catch (e) { $("#view").innerHTML = ""; $("#msg").textContent = e.message; }
+}
+document.addEventListener("click", async e => {
+  if ("testmail" in e.target.dataset) {
+    try { const r = await api("/test-email", {}, "POST"); $("#msg").textContent = "Sent to " + r.sent + ". Check inbox and spam."; }
+    catch (err) { $("#msg").textContent = err.message; }
+    return;
+  }
+  const { review, status } = e.target.dataset;
+  if (review) {
+    if (status === "rejected" && !confirm("Reject this review?")) return;
+    e.target.disabled = true;
+    try { await api("/../reviews/admin/" + review, { status }); await open("reviews"); $("#msg").textContent = "Review " + status; }
+    catch (err) { e.target.disabled = false; $("#msg").textContent = err.message; }
+    return;
+  }
+  const el = e.target.closest("[data-tab],[data-menu],[data-range]");
+  if (!el) return document.body.classList.remove("open");
+  if ("menu" in el.dataset) return document.body.classList.toggle(innerWidth > 760 ? "closed" : "open");
+  if (el.dataset.range !== undefined) { range = +el.dataset.range; return paint(); }
+  $("#msg").textContent = ""; el.dataset.tab === "signout" ? signOut() : open(el.dataset.tab);
+});
+$("#q").addEventListener("input", e => document.querySelectorAll("#view .card").forEach(c => c.hidden = !c.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (e.target.id === "newcat") { try { await api("/categories", Object.fromEntries(new FormData(e.target)), "POST"); await open("categories"); $("#msg").textContent = "Category added"; } catch (err) { $("#msg").textContent = err.message; } return; }
+  try { await api("/requests/" + e.target.dataset.id, Object.fromEntries(new FormData(e.target))); await open("requests"); $("#msg").textContent = "Saved"; }
+  catch (err) { $("#msg").textContent = err.message; }
+});
+document.addEventListener("change", async e => {
+  const ticket = e.target.dataset.ticket;
+  if (ticket) {
+    try { await api("/../contact/admin/" + ticket, { status: e.target.value }); $("#msg").textContent = "Saved"; }
+    catch (err) { $("#msg").textContent = err.message; }
+    return;
+  }
+  const id = e.target.dataset.product; if (!id) return;
+  try { await api("/products/" + id, { status: e.target.value }); $("#msg").textContent = "Saved"; }
+  catch (err) { $("#msg").textContent = err.message; }
+});
+if (user?.is_admin) open("overview");
+</script>
+</body>
+</html>
